@@ -18,6 +18,6 @@ Requires Tale of Two Wastelands with TTWVR 1.1.8, xNVSE, JIP LN NVSE and ShowOff
 
 ## Read in VR
 
-Touch the front cover with your free index finger. Touch the bottom right corner to turn forward or the bottom left to go back. On a skill book, hold the last spread open briefly for the skill sound and **READ** mark. Let go to put the book down or throw it.
+Hold the loose world book in one hand and touch the front cover with your other index finger. If you looted a book into your inventory, drop it and grab the physical copy. Touch the bottom right corner to turn forward or the bottom left to go back. On a skill book, hold the last spread open briefly for the skill sound and **READ** mark. Let go to put the book down or throw it.
 
 The addon's code is GPL-3.0-only. The original readings retain their authors’ terms.

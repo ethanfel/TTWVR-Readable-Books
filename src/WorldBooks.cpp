@@ -20,6 +20,9 @@ controller::Host host;
 Scripts* scripts;
 void *updateScript, *closeScript;
 struct Book { unsigned slot, spreads, art; };
+constexpr struct { unsigned base, art; } preWarForms[] = {
+#include "PreWarForms.inc"
+};
 struct Binding { Book book; Ptr readEdition{}; bool spent{}; };
 std::unordered_map<unsigned,Binding> objects;
 std::vector<Book> genericShelf;
@@ -56,13 +59,17 @@ Binding binding(Ptr ref) {
     unsigned id=read<unsigned>(base,0x0c);
     auto it=objects.find(id);
     if (it!=objects.end()) return it->second;
-    if (id!=0x943f2 || genericShelf.empty()) return {};
-    // Assign a persistent world copy a title without mutating its base form or its save.
-    unsigned seed=read<unsigned>(ref,0xc)&0xffffff;
-    seed^=seed>>16; seed*=0x7feb352du; seed^=seed>>15;
-    Book book=genericShelf[seed%genericShelf.size()];
-    book.art=3;
-    return {book,nullptr,false};
+    if (genericShelf.empty()) return {};
+    for (const auto& form : preWarForms) {
+        if (id != form.base) continue;
+        // Keep each world's copy on its original reading across pickups and reloads.
+        unsigned seed=read<unsigned>(ref,0xc)&0xffffff;
+        seed^=seed>>16; seed*=0x7feb352du; seed^=seed>>15;
+        Book book=genericShelf[seed%genericShelf.size()];
+        book.art=form.art;
+        return {book,nullptr,false};
+    }
+    return {};
 }
 bool runValue(const char* body, Value& result) {
     auto script=scripts->compile(body);
@@ -155,7 +162,7 @@ void __cdecl message(Message* m) {
 }
 extern "C" __declspec(dllexport) bool NVSEPlugin_Query(const NVSE* n, Info* info) {
     if (!n || !info) return false;
-    *info={1,"TTWVR Readable Books",1010807};
+    *info={1,"TTWVR Readable Books",1010808};
     return !n->isEditor && n->runtime==0x040020d0;
 }
 extern "C" __declspec(dllexport) bool NVSEPlugin_Load(const NVSE* n) {

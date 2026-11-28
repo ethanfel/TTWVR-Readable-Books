@@ -14,6 +14,25 @@ def prepare_and_verify(lab, profile, project, cmd, measure, report, write):
     out=project/"build"/("world-test-library" if os.environ.get("RBR_LAB_LIBRARY") else "world-test")
     out.mkdir(exist_ok=True)
     try:
+        if os.environ.get("RBR_LAB_ROBCO"):
+            from world_contact import exercise
+            cmd('Console "coc RobCoFactory02"', 'robcojump')
+            time.sleep(3)
+            # Bring the existing office copy to a table within reach of the simulated controllers.
+            body = ['ref book', 'ref form', 'ref cell', 'ref table', 'float x', 'float y', 'float z',
+                    'let book := GetFormFromMod "Fallout3.esm" "1B789"',
+                    'let form := GetFormFromMod "FalloutNV.esm" "C5D24"',
+                    measure('robcomatch', 'book.GetBaseObject == form'),
+                    measure('samecell', 'book.GetParentCell == player.GetParentCell'),
+                    'let cell := player.GetParentCell', 'player.SetAngle Z 0',
+                    'let x := player.GetPos X', 'let y := player.GetPos Y + 64',
+                    'let z := player.GetPos Z + 1', 'let table := PlaceAtCell 000F21B3 1 cell x y z',
+                    'book.MoveTo player 0 54 63', 'player.AuxVarSetRef "_RBRTrial1" book']
+            status = cmd('\n'.join(body), 'robcoref')
+            assert status['robcomatch']=='1' and status['samecell']=='1', status
+            print('Verified RobCo placed book 01B789, base 0C5D24',flush=True)
+            exercise(lab,project,cmd,measure,report,write,library=True)
+            return
         if os.environ.get("RBR_LAB_SHELF"):
             from world_contact import exercise
             for p in src:shutil.copy2(project/"build"/"world-test"/p.name,p)

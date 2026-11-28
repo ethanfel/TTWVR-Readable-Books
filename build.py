@@ -12,11 +12,24 @@ from meshinfo import MeshArchive,inspect_model
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/"build"
 BAKE=OUT/"r7-bake"
-STAGE=OUT/"r7-kit"
-DATA=OUT/"r7-core"
+STAGE=OUT/"r8-kit"
+DATA=OUT/"r8-core"
 RBR=Path("NVSE/user_defined_functions/RBR")
 META=Path("NVSE/Plugins/TTWVRReadableBooks")
-VERSION="1.1.8-r7"
+VERSION="1.1.8-r8"
+
+# FalloutNV.esm base IDs, including the BOOK forms restored by TTW.
+# Each tuple lists the pristine copies using the same numbered stock cover.
+PREWAR_COVERS = {
+    1: (0x0C5D24,),
+    2: (0x0FC9C0, 0x0199B3),
+    3: (0x0FC9BA, 0x0199B4),
+    4: (0x0943F2, 0x0FC9BB, 0x0199B5),
+    5: (0x0FC9BC, 0x0199B9),
+    6: (0x0FC9BD, 0x0199BA),
+    7: (0x0FC9BE, 0x0199BB),
+    8: (0x0FC9BF, 0x0199C2),
+}
 def pack_files(path,folder):
     with ZipFile(path,"w",ZIP_DEFLATED) as z:
         for f in sorted(folder.rglob("*")):
@@ -80,8 +93,14 @@ def make(args):
     (DATA/RBR/"Shell.txt").write_text("\n".join(lines)+"\n")
     finish,init=skill_scripts(skills)
     (DATA/RBR/"Finish.txt").write_text(finish)
+    # Compile the form-to-cover mapping against the same art numbers as the packaged meshes.
+    with (OUT/"PreWarForms.inc").open("w") as table:
+        for cover, forms in PREWAR_COVERS.items():
+            art = bymesh[rf"clutter\books\bookgeneric{cover:02d}.nif"]
+            for form in forms:
+                table.write(f"    {{0x{form:08x}, {art}}},\n")
     dll=DATA/"NVSE/Plugins/TTWVRReadableBooks.dll"
-    subprocess.run(["i686-w64-mingw32-g++","-std=c++17","-O2","-Wall","-Wextra","-Werror","-static","-shared","-s",str(ROOT/"src/WorldBooks.cpp"),"-o",str(dll)],check=True)
+    subprocess.run(["i686-w64-mingw32-g++","-std=c++17","-O2","-Wall","-Wextra","-Werror","-static","-shared","-s","-I",str(OUT),str(ROOT/"src/WorldBooks.cpp"),"-o",str(dll)],check=True)
     docs=DATA/"docs/TTWVRReadableBooks";docs.mkdir(parents=True,exist_ok=True)
     for name in ("LICENSE","README.md"):shutil.copyfile(ROOT/name,docs/name)
     packs=STAGE/"Packs"
