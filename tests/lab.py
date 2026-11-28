@@ -97,7 +97,9 @@ try:
     if library_archive:
         with (folder/"NewVegasLibraryProject.esm").open("wb") as output:
             subprocess.run(["7z","x","-so",library_archive,"NewVegasLibraryProject.esm"],stdout=output,check=True)
-    with zipfile.ZipFile(Path(os.environ.get("RBR_TEST_ZIP",project/"build/r8-check/both.zip"))) as z:z.extractall(folder)
+    with zipfile.ZipFile(Path(os.environ.get("RBR_TEST_ZIP",project/"build/r9-check/final.zip"))) as z:z.extractall(folder)
+    if timing := os.environ.get("RBR_LAB_TIMING_OVERLAY"):
+        shutil.copytree(timing,folder,dirs_exist_ok=True)
     subprocess.run(["i686-w64-mingw32-g++","-std=c++17","-O2","-static","-shared","-s",str(project/"tests/PoseProbe.cpp"),"-o",str(folder/"NVSE/Plugins/RBRLabPose.dll")],check=True)
     (folder/"config").mkdir(exist_ok=True)
     (folder/"config"/log_file).write_text("[qa]\n")

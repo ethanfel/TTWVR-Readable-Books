@@ -9,7 +9,7 @@ Requires Tale of Two Wastelands with TTWVR 1.1.8, xNVSE, JIP LN NVSE and ShowOff
 1. Download and extract the [Readable Books Kit](https://github.com/ethanfel/TTWVR-Readable-Books/releases/latest).
 2. Download either or both mods below. Put their original archives in the kit’s `Sources` folder, still packed. The source mods can stay disabled in your mod manager.
 3. On Windows, double-click `Activate.cmd`. On x86-64 Linux, run `./Activate-Linux`.
-4. Install the ZIP the activator creates in MO2 or Fluorine, then enable `TTWVRReadableBooks.esp`.
+4. Install the ZIP the activator creates in MO2 or Fluorine, then enable `TTWVRReadableBooks.esp`. Both collections together use about 8 GiB installed.
 
 | Source mod | What it adds |
 | --- | --- |

@@ -10,6 +10,7 @@ int art
 int spreads
 int spent
 int latched
+int upcoming
 int granted
 float elapsed
 float dt
@@ -68,6 +69,12 @@ begin Function {item slot hand freeHand art spreads spent}
  endif
  let touch := Call (CompileScript "RBR/Touch.txt") item hand page
  if touch == 0
+  let upcoming := page + 1
+  if eval upcoming <= lastSpread && (player.AuxVarGetFlt "*_RBRWarmPage") != upcoming
+   ; The reverse of the turning leaf is hidden after the animation completes.
+   SwapTextureEx item "RBRInk1_2_1" (sv_Construct "RBR\Print\%.0f_%.0f" slot upcoming) 0
+   player.AuxVarSetFlt "*_RBRWarmPage" upcoming
+  endif
   player.AuxVarSetFlt "*_RBRLatch" 0
   return
  endif

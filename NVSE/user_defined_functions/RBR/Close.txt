@@ -12,6 +12,7 @@ begin Function {}
  player.AuxVarErase "*_RBRLatch"
  player.AuxVarErase "*_RBRHidden"
  player.AuxVarErase "*_RBRLast"
+ player.AuxVarErase "*_RBRWarmPage"
  player.AuxVarErase "*_RBRSlot"
  player.AuxVarErase "*_RBRArt"
  player.AuxVarErase "*_RBRFrom"

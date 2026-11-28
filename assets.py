@@ -5,6 +5,7 @@ import struct
 import numpy as np
 import time
 from pathlib import Path
+from page_texture import PRINT_U, PRINT_V
 from PIL import Image, ImageDraw, ImageFont
 
 if not hasattr(time, "clock"):
@@ -104,9 +105,9 @@ def page_face(slot,spread,side,w,h,flipping=False,back=False):
             z=leaf_height(t,w)+lift+(.12 if flipping else 0)-(.028 if back else 0)
             return (x,y,z)
         def tex_u(x):
-            return .5 + (-x if back else x)/(2*reach)
+            return PRINT_U * (.5 + (-x if back else x)/(2*reach))
         pts=[vertex(x0,-h),vertex(x1,-h),vertex(x1,h),vertex(x0,h)]
-        uv=[(tex_u(x0),1),(tex_u(x1),1),(tex_u(x1),0),(tex_u(x0),0)]
+        uv=[(tex_u(x0),PRINT_V),(tex_u(x1),PRINT_V),(tex_u(x1),0),(tex_u(x0),0)]
         quads.append(reversed_face((pts,uv)) if back else (pts,uv))
     def paper_normal(x,y,z):
         t=abs(x)/reach

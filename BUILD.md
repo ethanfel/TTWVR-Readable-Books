@@ -9,3 +9,5 @@ python kit.py "$SKILL_ARCHIVE" "$LIBRARY_ARCHIVE"
 ```
 
 The first command reads the original plugin records and bakes the DDS spreads. The second builds the game files and independent packs. The third produces both activators, their source and the distributable kit. Source hashes must match the downloads used for the bake. Players only use the activator.
+
+After activating both collections, run `python tests/verify_print.py build/r7-bake <activated.zip>` to compare every packed mip to its original print. For an isolated timing run, build the probe with `python tests/timed_reader.py build/timing` and run `RBR_LAB_TIMING_OVERLAY=build/timing RBR_TEST_ZIP=<activated.zip> python tests/lab.py` on the lab host. Timing entries in `TTWVRReadableBooks.log` measure the reader's time on the game thread.

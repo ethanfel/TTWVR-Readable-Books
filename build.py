@@ -7,16 +7,17 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED,ZIP_STORED,ZipFile
 import assets
 import records
+from page_texture import pack_spread
 from meshinfo import MeshArchive,inspect_model
 
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/"build"
 BAKE=OUT/"r7-bake"
-STAGE=OUT/"r8-kit"
-DATA=OUT/"r8-core"
+STAGE=OUT/"r9-kit"
+DATA=OUT/"r9-core"
 RBR=Path("NVSE/user_defined_functions/RBR")
 META=Path("NVSE/Plugins/TTWVRReadableBooks")
-VERSION="1.1.8-r8"
+VERSION="1.1.8-r9"
 
 # FalloutNV.esm base IDs, including the BOOK forms restored by TTW.
 # Each tuple lists the pristine copies using the same numbered stock cover.
@@ -117,7 +118,8 @@ def make(args):
                 if b["source"]!=key:continue
                 rows.append(f'{b["slot"]} {b["spreads"]} {b["art"]} {b["form"]:x} {b.get("copy",0):x} {stock_titles.get(b.get("record"),0):x}')
                 with ZipFile(BAKE/f'{b["slot"]}.zip') as pages:
-                    for n in pages.namelist():z.writestr(n,pages.read(n))
+                    for name in pages.namelist():
+                        z.writestr(name, pack_spread(pages.read(name)))
             z.writestr((META/(label+".tsv")).as_posix(),"\n".join(rows)+"\n")
     print("Baked packs",len(books),flush=True)
 if __name__=="__main__":
