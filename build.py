@@ -13,11 +13,11 @@ from meshinfo import MeshArchive,inspect_model
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/"build"
 BAKE=OUT/"r7-bake"
-STAGE=OUT/"r9-kit"
-DATA=OUT/"r9-core"
+VERSION="1.1.9-r1"
+STAGE=OUT/(VERSION+"-kit")
+DATA=OUT/(VERSION+"-core")
 RBR=Path("NVSE/user_defined_functions/RBR")
 META=Path("NVSE/Plugins/TTWVRReadableBooks")
-VERSION="1.1.8-r9"
 
 # FalloutNV.esm base IDs, including the BOOK forms restored by TTW.
 # Each tuple lists the pristine copies using the same numbered stock cover.

@@ -31,18 +31,21 @@ int lastHand;
 unsigned lastId;
 void trace(const char* reason, unsigned id = 0, int hand = -1) {
     if (auto f=std::fopen("TTWVRReadableBooks.log","a")) {
-        std::fprintf(f,"%lu %s ref=%08x hand=%d\n",GetTickCount(),reason,id,hand);
+        std::fprintf(f,"%lu %s ref=%08x hand=%d ttwvr=%s\n",GetTickCount(),reason,id,hand,host.layout->version);
         std::fclose(f);
     }
+}
+bool matchesBackend(Ptr base, const controller::Backend& backend) {
+    const unsigned char valid[]={0x88,backend.modRM,0x2c,0x01,0,0};
+    return std::memcmp(base+backend.validStore,valid,sizeof valid)==0;
 }
 controller::Host findHost() {
     auto p=reinterpret_cast<Ptr>(GetModuleHandleW(L"TTWVR.dll"));
     if (!p) return {};
     auto nt=reinterpret_cast<IMAGE_NT_HEADERS32*>(p+reinterpret_cast<IMAGE_DOS_HEADER*>(p)->e_lfanew);
-    constexpr unsigned char valid[]={0x88,0x86,0x2c,0x01,0,0};
     for (const auto& b:controller::builds)
         if (b.timestamp==nt->FileHeader.TimeDateStamp && b.imageSize==nt->OptionalHeader.SizeOfImage &&
-            !std::memcmp(p+b.xr.validStore,valid,sizeof valid) && !std::memcmp(p+b.vr.validStore,valid,sizeof valid)) return {p,&b};
+            matchesBackend(p,b.xr) && matchesBackend(p,b.vr)) return {p,&b};
     return {};
 }
 Ptr held(int h) {
@@ -162,7 +165,7 @@ void __cdecl message(Message* m) {
 }
 extern "C" __declspec(dllexport) bool NVSEPlugin_Query(const NVSE* n, Info* info) {
     if (!n || !info) return false;
-    *info={1,"TTWVR Readable Books",1010809};
+    *info={1,"TTWVR Readable Books",1010901};
     return !n->isEditor && n->runtime==0x040020d0;
 }
 extern "C" __declspec(dllexport) bool NVSEPlugin_Load(const NVSE* n) {

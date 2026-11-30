@@ -42,14 +42,16 @@ def prepare_and_verify(lab, profile, project, cmd, measure, report, write):
                 time.sleep(.5)
             else:raise RuntimeError("The shelf test save did not load")
             time.sleep(2)
-            body=['ref book','ref old','ref form','float x','float y','float z',
-                  'let old := player.AuxVarGetRef "_RBRTrial1"',
-                  'let book := player.AuxVarGetRef "_RBRTrial3"',
+            body=['ref book','ref form','let book := player.AuxVarGetRef "_RBRTrial3"',
                   'let form := GetFormFromMod "FalloutNV.esm" "943F2"',
-                  measure('stockbook','book.GetBaseObject == form'),
-                  'let x := old.GetPos X','let y := old.GetPos Y','let z := old.GetPos Z',
-                  'old.Disable','book.SetPos X x','book.SetPos Y y','book.SetPos Z z',
-                  'player.AuxVarSetRef "_RBRTrial1" book']
+                  measure('stockbook','book.GetBaseObject == form')]
+            # The original pre-war book is on the right side of the test table.
+            if os.environ.get("RBR_LAB_HAND", "left") == "left":
+                body = ['ref old','float x','float y','float z'] + body + [
+                    'let old := player.AuxVarGetRef "_RBRTrial1"',
+                    'let x := old.GetPos X','let y := old.GetPos Y','let z := old.GetPos Z',
+                    'old.Disable','book.SetPos X x','book.SetPos Y y','book.SetPos Z z']
+            body.append('player.AuxVarSetRef "_RBRTrial1" book')
             assert cmd('\n'.join(body),'shelftitle')['stockbook']=='1'
             exercise(lab,project,cmd,measure,report,write,library=True)
             return

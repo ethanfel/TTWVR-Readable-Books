@@ -4,7 +4,7 @@ Pick up a book in Fallout VR, open it with your free hand, and turn the pages. F
 
 ## Install
 
-Requires Tale of Two Wastelands with TTWVR 1.1.8, xNVSE, JIP LN NVSE and ShowOff NVSE.
+Requires Tale of Two Wastelands with TTWVR 1.1.7, 1.1.8 or 1.1.9, xNVSE, JIP LN NVSE and ShowOff NVSE.
 
 1. Download and extract the [Readable Books Kit](https://github.com/ethanfel/TTWVR-Readable-Books/releases/latest).
 2. Download either or both mods below. Put their original archives in the kit’s `Sources` folder, still packed. The source mods can stay disabled in your mod manager.

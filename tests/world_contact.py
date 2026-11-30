@@ -10,11 +10,14 @@ def exercise(lab,project,cmd,measure,report,write,library=False):
     state=stream.read_text().split()
     state[0]='0'
     pos=np.array([[float(x) for x in state[1:4]],[float(x) for x in state[4:7]]])
+    right_holder=os.environ.get("RBR_LAB_HAND", "left") == "right"
     seq=time.monotonic_ns()
     pos[:]=[[-.34,1.32,-.39],[.26,1.3,-.38]]
     def send(flags=None,pause=.18):
         if flags is not None:state[0]=str(flags)
-        state[1:7]=[f'{x:.5f}' for x in pos.flat]
+        # The pose solver uses the holding hand first. Mirror into physical controller order.
+        actual=pos[::-1]*[-1,1,1] if right_holder else pos
+        state[1:7]=[f'{x:.5f}' for x in actual.flat]
         update=stream.with_suffix('.rbr-tmp')
         update.write_text(' '.join(state))
         update.replace(stream)
@@ -22,7 +25,10 @@ def exercise(lab,project,cmd,measure,report,write,library=False):
     def sample(hand,marker):
         nonlocal seq
         seq+=1
-        bone='Bip01 R Finger12' if hand else 'Bip01 L Hand'
+        if right_holder:
+            bone='Bip01 L Finger12' if hand else 'Bip01 R Hand'
+        else:
+            bone='Bip01 R Finger12' if hand else 'Bip01 L Hand'
         b=['ref book','array_var tip','array_var point','let book := player.AuxVarGetRef "_RBRTrial1"',f'let tip := player.GetNifTrans "{bone}" 1 1']
         if marker:b.append(f'let point := book.GetNifTrans "{marker}" 1')
         for i,ax in enumerate('XYZ'):
@@ -67,7 +73,7 @@ def exercise(lab,project,cmd,measure,report,write,library=False):
     native=(lab/'game/RBRLabPose.txt')
     coords=native.read_text().split()[:3]
     center=' '.join(coords)
-    print('Native left pickup point',center,flush=True)
+    print('Native right pickup point' if right_holder else 'Native left pickup point',center,flush=True)
     # Use the same saved table and physical copy that the player will use.
     def gap():
         _,s=sample(0,None)
@@ -82,17 +88,30 @@ def exercise(lab,project,cmd,measure,report,write,library=False):
         columns.append((basegap-delta)/.09)
     basis=np.array(columns).T
     assert abs(np.linalg.det(basis))>100,basis
-    for k in range(14):
+    grip, trigger = (16,2) if right_holder else (8,1)
+    for _ in range(14):
         error=gap()
+        distance=np.linalg.norm(error)
         print('Native hand to saved book',error.round(1),flush=True)
-        if np.linalg.norm(error)<3:break
+        if distance < 3:
+            break
         pos[0]+=np.clip(np.linalg.solve(basis,error),-.18,.18)
-        send()
-    for k,flags in enumerate((8,1,9,8,9)):
-        send(0);send(flags);time.sleep(.3)
-        delta,r=sample(0,None)
-        print('Native grab probe',flags,r['own'],native.read_text(),flush=True)
-        if r['own']=='1':break
+        # Close the hand as it reaches the book, before an open palm can knock it off the table.
+        if distance < 20:
+            send(grip, pause=.07)
+            _,r=sample(0,None)
+            if r['own']=='1':
+                break
+            send(0)
+        else:
+            send()
+    _,r=sample(0,None)
+    if r['own']!='1':
+        for flags in (grip,trigger,grip|trigger,grip,grip|trigger):
+            send(0);send(flags);time.sleep(.3)
+            _,r=sample(0,None)
+            print('Native grab probe',flags,r['own'],native.read_text(),flush=True)
+            if r['own']=='1':break
     assert r['own']=='1',r
     print('Native grip attached the reader to the world book',flush=True)
     # Lift the book from the table and bring it to the midline for reading.

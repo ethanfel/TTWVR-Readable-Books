@@ -5,6 +5,9 @@
 #include <windows.h>
 #include <cstdio>
 #include <cstring>
+#ifndef RBR_PROBE_HAND
+#define RBR_PROBE_HAND 0
+#endif
 namespace {
 using Ptr=unsigned char*;
 template<class T> T at(Ptr p,unsigned offset) {T v{};if(p) std::memcpy(&v,p+offset,sizeof v);return v;}
@@ -37,7 +40,7 @@ void __cdecl sample(Message* msg) {
         if (nt->FileHeader.TimeDateStamp!=b.timestamp || nt->OptionalHeader.SizeOfImage!=b.imageSize) continue;
         float pos[3]{},matrix[9]{};
         using Fn=bool(__thiscall*)(unsigned char*,int,int,float*,float*);
-        if (!((Fn)(host+b.physicalPose))(host+b.manager,0,0,pos,matrix)) return;
+        if (!((Fn)(host+b.physicalPose))(host+b.manager,RBR_PROBE_HAND,0,pos,matrix)) return;
         if (auto f=std::fopen("RBRLabPose.txt","w")) {
             std::fprintf(f,"%.4f %.4f %.4f %u %u",pos[0],pos[1],pos[2],(unsigned)host[b.primary.active],(unsigned)host[b.secondary.active]);Ptr held=host[b.primary.active]?at<Ptr>(host,b.primary.object):nullptr;
             if(!held && host[b.secondary.active]) held=at<Ptr>(host,b.secondary.object);
